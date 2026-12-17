@@ -53,8 +53,9 @@ module.exports = async function handler(req, res) {
   const name = line(b.name, 120);
   const phone = line(b.phone, 40);
   const email = line(b.email, 200);
-  if (!name || phone.replace(/\D/g, '').length < 7) return res.status(400).json({ ok: false, error: 'missing_details' });
   const emailOk = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email);
+  if (!name || phone.replace(/\D/g, '').length < 7 || !emailOk || !line(b.area, 120) || !block(b.notes, 4000))
+    return res.status(400).json({ ok: false, error: 'missing_details' });
 
   const piece = line(b.piece, 80);
   const photos = [];

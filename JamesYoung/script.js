@@ -97,7 +97,7 @@
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  /* Quote form: one screen. Only name and phone are required. */
+  /* Quote form: one screen. Area, name, phone, email and what needs doing are required. */
   var form = document.getElementById('wizard');
   var body = form.querySelector('.qform__body');
   var done = document.getElementById('done');
@@ -156,13 +156,17 @@
       if (bad) { el.setAttribute('aria-invalid', 'true'); msgs.push(msg); firstBad = firstBad || el; }
       else el.removeAttribute('aria-invalid');
     }
+    mark(e.area, !e.area.value.trim(), 'your area');
     mark(e.name, !e.name.value.trim(), 'your name');
     var digits = e.phone.value.replace(/\D/g, '');
     mark(e.phone, digits.length < 7, e.phone.value.trim() ? 'a full phone number' : 'your phone number');
     var mail = e.email.value.trim();
-    mark(e.email, !!mail && !/^\S+@\S+\.\S+$/.test(mail), 'a valid email address (or leave it blank)');
+    mark(e.email, !/^\S+@\S+\.\S+$/.test(mail), mail ? 'a valid email address' : 'your email address');
+    mark(e.notes, !e.notes.value.trim(), 'what needs doing');
     if (firstBad) firstBad.focus();
-    return msgs.length ? 'Please add ' + msgs.join(' and ') + '.' : '';
+    if (!msgs.length) return '';
+    var list = msgs.length > 1 ? msgs.slice(0, -1).join(', ') + ' and ' + msgs[msgs.length - 1] : msgs[0];
+    return 'Please add ' + list + '.';
   }
 
   /* The request as text: used for the email, the "Copy my details" button and photo sharing */
